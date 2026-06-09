@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MODA — Онлайн магазин одягу</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="promo-banner">
+    Безкоштовна доставка від 1500 грн ; Код: STYLE2025
+  </div>
+
+  <header>
+    <div class="header-inner">
+      <div class="logo" onclick="scrollToTop()">MOD<span>A</span></div>
+      <nav>
+        <a class="active" onclick="filterCategory('all', this)">Всі</a>
+        <a onclick="filterCategory('women', this)">Жінки</a>
+        <a onclick="filterCategory('men', this)">Чоловіки</a>
+        <a onclick="filterCategory('kids', this)">Діти</a>
+        <a onclick="filterCategory('sport', this)">Спорт</a>
+        <a onclick="filterCategory('sale', this)">Sale</a>
+      </nav>
+      <div class="header-actions">
+        <div class="search-bar">
+          <i class="ti ti-search" style="color:var(--muted);font-size:15px"></i>
+          <input type="text" id="searchInput" placeholder="Пошук...">
+        </div>
+        <button class="cart-btn" onclick="openCart()">
+          <i class="ti ti-shopping-bag" style="font-size:17px"></i>
+          Кошик <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <h1>Нова <span>Колекція</span><br>Літо 2025</h1>
+    <p>Стиль, що говорить без слів</p>
+    <button class="hero-cta" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">
+      Переглянути колекцію
+    </button>
+  </div>
+
+  <div class="main" id="catalog">
+    <h2 class="section-title">Каталог</h2>
+    <p class="section-sub" id="resultCount">Завантаження...</p>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="setFilter(this, 'all')">Усі товари</button>
+      <button class="filter-btn" onclick="setFilter(this, 'women')">Жіноче</button>
+      <button class="filter-btn" onclick="setFilter(this, 'men')">Чоловіче</button>
+      <button class="filter-btn" onclick="setFilter(this, 'kids')">Дитяче</button>
+      <button class="filter-btn" onclick="setFilter(this, 'sport')">Спорт</button>
+      <button class="filter-btn" onclick="setFilter(this, 'sale')">Sale</button>
+      <select class="sort-select" id="sortSelect" onchange="render()">
+        <option value="default">Сортування</option>
+        <option value="price-asc">Ціна: від низької</option>
+        <option value="price-desc">Ціна: від високої</option>
+        <option value="name">За назвою</option>
+      </select>
+    </div>
+
+    <div class="grid" id="productGrid"></div>
+  </div>
+
+  <footer>
+    <strong>MODA</strong> — Інтернет магазин одягу &bull; м. Одеса &bull; &copy; 2025
+  </footer>
+
+  <div class="overlay-bg" id="overlayBg" onclick="closeCart()"></div>
+
+  <div class="cart-overlay" id="cartOverlay">
+
+    <div class="cart-overlay-header">
+      <h3>Кошик</h3>
+      <button class="close-btn" onclick="closeCart()">&times;</button>
+    </div>
+
+    <div class="cart-tabs" id="cartTabs">
+      <div class="cart-tab active" id="tab-items" onclick="switchTab('items')">Товари</div>
+      <div class="cart-tab" id="tab-checkout" onclick="switchTab('checkout')">Оформлення</div>
+    </div>
+
+    <div class="cart-panel active" id="itemsPanel">
+      <div id="cartItemsWrapper"></div>
+    </div>
+
+    <div class="cart-panel" id="checkoutPanel">
+
+      <div class="success-screen" id="successScreen">
+        <div class="success-icon"></div>
+        <h2>Замовлення прийнято!</h2>
+        <p id="successOrderNum" style="font-weight:600;color:var(--accent);font-size:16px"></p>
+        <p>Ми зв'яжемось з вами найближчим часом</p>
+        <br>
+        <button class="proceed-btn" onclick="resetOrder()">Продовжити покупки</button>
+      </div>
+
+      <div id="checkoutForm">
+
+        <div class="form-section">
+          <div class="form-section-title">Замовлені товари</div>
+          <div id="orderItemsMini"></div>
+          <div class="cart-summary">
+            <div class="summary-row">
+              <span>Товарів:</span>
+              <span id="summaryQty">0</span>
+            </div>
+            <div class="summary-row">
+              <span>Вартість товарів:</span>
+              <span id="summarySubtotal">0 грн</span>
+            </div>
+            <div class="summary-row">
+              <span>Доставка:</span>
+              <span id="summaryDelivery">за тарифом</span>
+            </div>
+            <div class="summary-row total">
+              <span>До сплати:</span>
+              <span id="summaryTotal">0 грн</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Особисті дані</div>
+          <div class="form-row single">
+            <div class="form-group">
+              <label>ПІБ *</label>
+              <input type="text" id="fio" placeholder="Іваненко Іван Іванович">
+              <span class="form-error">Введіть ПІБ</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Телефон *</label>
+              <input type="tel" id="phone" placeholder="+380 XX XXX XX XX">
+              <span class="form-error">Введіть телефон</span>
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="email" placeholder="mail@example.com">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Доставка</div>
+          <div class="delivery-options">
+            <div class="delivery-opt selected" id="opt-nova" onclick="selectDelivery('nova')">
+              <i class="ti ti-truck-delivery"></i>
+              <span>Нова пошта</span>
+              <small>1–2 дні</small>
+            </div>
+            <div class="delivery-opt" id="opt-ukr" onclick="selectDelivery('ukr')">
+              <i class="ti ti-mail"></i>
+              <span>Укрпошта</span>
+              <small>3–5 днів</small>
+            </div>
+            <div class="delivery-opt" id="opt-self" onclick="selectDelivery('self')">
+              <i class="ti ti-building-store"></i>
+              <span>Самовивіз</span>
+              <small>Безкоштовно</small>
+            </div>
+          </div>
+          <div class="form-row" id="cityBranchRow">
+            <div class="form-group">
+              <label>Місто *</label>
+              <input type="text" id="city" placeholder="Одеса">
+              <span class="form-error">Введіть місто</span>
+            </div>
+            <div class="form-group">
+              <label>Номер відділення *</label>
+              <input type="text" id="branch" placeholder="№ 12">
+              <span class="form-error">Введіть номер</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Оплата</div>
+          <div class="payment-options">
+            <div class="payment-opt selected" id="pay-cod" onclick="selectPayment('cod')">
+              <i class="ti ti-cash"></i>
+              <span>Накладений платіж (оплата при отриманні)</span>
+            </div>
+            <div class="payment-opt" id="pay-card" onclick="selectPayment('card')">
+              <i class="ti ti-credit-card"></i>
+              <span>Онлайн оплата карткою</span>
+            </div>
+            <div class="payment-opt" id="pay-mono" onclick="selectPayment('mono')">
+              <i class="ti ti-brand-mastercard"></i>
+              <span>monobank / Privat24</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Коментар до замовлення</div>
+          <div class="form-group">
+            <textarea id="comment" rows="3" placeholder="Додаткові побажання..."></textarea>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="cart-footer" id="cartFooterArea">
+
+      <div id="itemsFooter">
+        <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:600;margin-bottom:14px">
+          <span>Разом:</span>
+          <span id="cartTotalDisplay">0 грн</span>
+        </div>
+        <button class="proceed-btn" onclick="goToCheckout()">
+          Оформити замовлення &nbsp;<i class="ti ti-arrow-right"></i>
+        </button>
+      </div>
+
+      <div id="checkoutFooter" style="display:none">
+        <button class="proceed-btn" id="placeOrderBtn" onclick="placeOrder()">
+          <i class="ti ti-check"></i>&nbsp; Підтвердити замовлення
+        </button>
+        <button class="back-btn" onclick="switchTab('items')">
+          <i class="ti ti-arrow-left"></i> Повернутись до кошика
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
